@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ChargeIQ — AHMEDABAD NODE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&family=Libre+Barcode+128+Text&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollToPlugin.min.js"></script>
+<script src="https://unpkg.com/lenis@1.0.42/dist/lenis.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="boot-layer" id="bootLayer">
+    <div class="boot-log" id="bootLog">SYSTEM_INIT...</div>
+    <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+</main>
+
+<div class="radar-overlay" id="radarModal" role="dialog" aria-modal="true" aria-labelledby="radar-title">
+    <div class="radar-hud">
+        <div class="hud-corner top-left"></div>
+        <div class="hud-corner top-right"></div>
+        <div class="hud-corner bottom-left"></div>
+        <div class="hud-corner bottom-right"></div>
+    </div>
+    
+    <div id="radar-title">SCANNING AHMEDABAD GRID</div>
+    <div class="scan-status" id="scanStatus">INITIALIZING DEEP SCAN...</div>
+    
+    <div class="radar-container">
+        <div class="radar-circle" id="radarCircle">
+            <div id="minimap"></div>
+            <div class="radar-scan"></div>
+            <div class="radar-crosshair"></div>
+            <div class="radar-dot"></div>
+            <div class="radar-ring ring-1"></div>
+            <div class="radar-ring ring-2"></div>
+            <div class="radar-ring ring-3"></div>
+        </div>
+        
+        <div class="radar-info-panel">
+            <div class="info-row">
+                <span class="info-label">SECTOR:</span>
+                <span class="info-value" id="sectorInfo">AHMEDABAD_CENTRAL</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">COORDS:</span>
+                <span class="info-value" id="coordsInfo">23.0225° N, 72.5714° E</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">NODES:</span>
+                <span class="info-value" id="nodesCount">12 ACTIVE</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">SIGNAL:</span>
+                <span class="info-value signal-active">STRONG</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="station-list" id="stationList">
+        <div class="station-item">
+            <span class="station-icon"></span>
+            <span class="station-name">Loading stations...</span>
+        </div>
+    </div>
+    
+    <button class="close-radar hover-sound" onclick="App.toggleRadar(false)">[ ABORT SCAN ]</button>
+</div>
+
+<canvas id="warp-canvas" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="grid-floor" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
+
+<nav>
+    <div class="logo hover-sound" style="font-family:var(--font-disp); font-weight:700; font-size:20px;">CHARGEIQ</div>
+    <div class="nav-links">
+        <button class="nav-item hover-sound" onclick="App.scrollTo('#how')">SYSTEM</button>
+        <button class="nav-item hover-sound" onclick="App.scrollTo('#modules')">MODULES</button>
+        <button class="nav-item hover-sound" onclick="App.scrollTo('#pricing')">ACCESS</button>
+        <button class="nav-item hover-sound" onclick="App.scrollTo('#contact')">UPLINK</button>
+    </div>
+    <button class="audio-toggle hover-sound" id="audioBtn">AUDIO [OFF]</button>
+</nav>
+
+<header class="hero">
+    <div style="font-family:var(--font-mono); color:var(--accent-sec); margin-bottom:20px;">// SYSTEM_READY: AHMEDABAD_NODE</div>
+    <h1>KINETIC <span style="color:var(--accent)" class="type-writer">INTELLIGENCE</span></h1>
+    <p style="max-width:550px; color:var(--text-muted); line-height:1.6; margin-bottom:40px; font-size: 16px;">
+        AI-Orchestrated Energy Logistics. Balancing the Ahmedabad grid with millimetric precision and predictive flux algorithms.
+    </p>
+    <div class="btn-group">
+        <button class="btn-main hover-sound" onclick="App.toggleRadar(true)">LOCATE NEAREST NODE</button>
+        <button class="btn-sec hover-sound" onclick="App.scrollTo('#modules')">EXPLORE SYSTEM</button>
+    </div>
+</header>
+
+<div style="padding: 40px 0; border-bottom: 1px solid var(--border); overflow: hidden; border-top:1px solid var(--border);">
+    <div class="partners-track">
+        <span class="partner-logo">TESLA_CORP</span>
+        <span class="partner-logo">TATA_POWER</span>
+        <span class="partner-logo">SIEMENS_ENERGY</span>
+        <span class="partner-logo">ABB_GRID</span>
+        <span class="partner-logo">SCHNEIDER</span>
+        <span class="partner-logo">TESLA_CORP</span>
+    </div>
+</div>
+
+<section>
+    <span class="sec-label">// MISSION BRIEF</span>
+    <div class="about-grid">
+        <div style="max-width:500px;">
+            <h2 class="sec-title" style="font-size:32px; margin-bottom:20px;">GRID OPTIMIZATION</h2>
+            <p style="color:var(--text-muted); line-height:1.6;">We do not just find chargers. We balance the Ahmedabad grid load using predictive AI algorithms, ensuring EV adoption scales without infrastructure collapse.</p>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="live-counter">4,021</div>
+            <div style="font-family:var(--font-mono); color:#666; margin-top:10px;">ACTIVE NODES [LIVE]</div>
+        </div>
+    </div>
+</section>
+
+<section id="how">
+    <span class="sec-label">// OPERATIONAL LOGIC</span>
+    <h2 class="sec-title">WORKFLOW PROTOCOL</h2>
+    <div class="logic-grid">
+        <div class="logic-step hover-sound">
+            <span class="logic-num">SEQ_01</span>
+            <div class="logic-head">LINK VEHICLE</div>
+            <div class="logic-desc">Connect EV via API uplink. System identifies battery chemistry requirements.</div>
+        </div>
+        <div class="logic-step hover-sound">
+            <span class="logic-num">SEQ_02</span>
+            <div class="logic-head">GRID SCAN</div>
+            <div class="logic-desc">AI analyzes local transformer load and energy pricing in real-time.</div>
+        </div>
+        <div class="logic-step hover-sound">
+            <span class="logic-num">SEQ_03</span>
+            <div class="logic-head">INITIATE FLUX</div>
+            <div class="logic-desc">Charging begins at peak efficiency. Arbitrage engine auto-buys energy.</div>
+        </div>
+    </div>
+</section>
+
+<section id="modules">
+    <span class="sec-label">// CORE MODULES</span>
+    <h2 class="sec-title">SYSTEM CAPABILITIES</h2>
+    <div class="modules-grid">
+        <article class="card hover-sound tilt-card">
+            <h3>CROWD SENSE</h3>
+            <p>Predictive traffic analysis using computer vision to estimate station wait times with 98% accuracy.</p>
+        </article>
+        <article class="card hover-sound tilt-card">
+            <h3>DEEP MAPS</h3>
+            <p>LIDAR-scanned geospatial data providing 3D positioning for autonomous docking protocols.</p>
+        </article>
+        <article class="card hover-sound tilt-card">
+            <h3>FLUX TRADE</h3>
+            <p>High-frequency arbitrage engine buying energy at lowest grid rates automatically.</p>
+        </article>
+    </div>
+</section>
+
+<section id="pricing">
+    <span class="sec-label">// ACCESS CLEARANCE</span>
+    <h2 class="sec-title">SELECT TIER</h2>
+    <div class="price-grid">
+        <div class="price-card hover-sound">
+            <span style="font-family:var(--font-mono); color:var(--accent); font-size:12px; margin-bottom:20px; display:block;">OBSERVER</span>
+            <span class="price-amount">FREE</span>
+            <ul class="price-feat"><li>Basic Grid Map</li><li>Manual Routing</li></ul>
+            <button class="btn-sec" style="width:100%">INITIATE</button>
+        </div>
+        <div class="price-card hover-sound" style="border-color:var(--accent-sec);">
+            <span style="font-family:var(--font-mono); color:var(--accent-sec); font-size:12px; margin-bottom:20px; display:block;">OPERATOR</span>
+            <span class="price-amount">₹499<span style="font-size:14px;color:#666">/MO</span></span>
+            <ul class="price-feat"><li>Crowd Prediction</li><li>Price Arbitrage</li></ul>
+            <button class="btn-main" style="width:100%; border-color:var(--accent-sec); color:var(--accent-sec)">UPGRADE</button>
+        </div>
+        <div class="price-card hover-sound">
+            <span style="font-family:var(--font-mono); color:var(--accent); font-size:12px; margin-bottom:20px; display:block;">COMMANDER</span>
+            <span class="price-amount">₹1299<span style="font-size:14px;color:#666">/MO</span></span>
+            <ul class="price-feat"><li>Autonomous Docking</li><li>API Access</li></ul>
+            <button class="btn-sec" style="width:100%">INITIATE</button>
+        </div>
+    </div>
+</section>
+
+<section id="faq">
+    <span class="sec-label">// PROTOCOL DATABASE</span>
+    <div class="faq-container">
+        <div class="faq-item">
+            <button class="faq-trigger hover-sound" aria-expanded="false">
+                WHAT IS KINETIC INTELLIGENCE? <span>[+]</span>
+            </button>
+            <div class="faq-content"><div class="faq-inner">A proprietary AI model that predicts energy demand surges before they happen.</div></div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-trigger hover-sound" aria-expanded="false">
+                IS HARDWARE REQUIRED? <span>[+]</span>
+            </button>
+            <div class="faq-content"><div class="faq-inner">No. ChargeIQ operates as a software layer over existing grid infrastructure via API uplinks.</div></div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-trigger hover-sound" aria-expanded="false">
+                DATA SECURITY LEVEL? <span>[+]</span>
+            </button>
+            <div class="faq-content"><div class="faq-inner">End-to-end encryption (AES-256) with decentralized node verification.</div></div>
+        </div>
+    </div>
+</section>
+
+<section id="contact">
+    <span class="sec-label">// SECURE COMMS</span>
+    <div class="contact-grid">
+        <div>
+            <h2 class="sec-title">INITIATE UPLINK</h2>
+            <p style="color:var(--text-muted);">Secure channel open. Transmit inquiries regarding integration.</p>
+        </div>
+        <form onsubmit="event.preventDefault(); alert('TRANSMISSION SENT');">
+            <input type="text" class="input-field hover-sound type-sound" placeholder="OPERATOR ID">
+            <input type="email" class="input-field hover-sound type-sound" placeholder="FREQUENCY (EMAIL)">
+            <button type="submit" class="btn-main hover-sound">TRANSMIT DATA</button>
+        </form>
+    </div>
+</section>
+
+<footer>
+    <div class="f-grid">
+        <div>
+            <div style="font-family:var(--font-disp); font-size:24px; color:#fff; margin-bottom:20px;">CHARGEIQ</div>
+            <p style="color:#666; font-size:12px;">Gandhidham, Gujarat, India.</p>
+        </div>
+        <div class="f-links">
+            <div class="hover-sound" onclick="App.scrollTo('#modules')">Intelligence</div>
+            <div class="hover-sound" onclick="App.scrollTo('#faq')">Protocol</div>
+        </div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
